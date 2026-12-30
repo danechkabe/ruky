@@ -11,3 +11,11 @@
 - `app.js`: ефекти, назва, запис відео
 
 `mp/`: MediaPipe Tasks Vision (Apache 2.0). Шрифти: Fira Sans (OFL).
+
+## Для Zoom і Telegram (Mac)
+
+`?dzvinok` показує чистий кадр 16:9 без кнопок. OBS відкриває цю сторінку в собі й віддає як «OBS Virtual Camera».
+
+1. `python3 dzvinok/nalashtuvaty.py` один раз: сцена й профіль «Ruky» в OBS.
+2. `open -g -j -a OBS --args --enable-media-stream --startvirtualcam --minimize-to-tray --collection Ruky --profile Ruky`
+3. У дзвінку вибрати камеру «OBS Virtual Camera».

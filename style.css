@@ -40,3 +40,4 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 #gotovo button{padding:14px 26px;font-size:20px}
 #zber{background:var(--zhovt);color:var(--nich);border-radius:4px}
 @media (orientation:landscape) and (max-height:480px){.niz p{display:none}#pidkazka{bottom:96px}}
+.dzvinok #pult,.dzvinok #kut,.dzvinok #pidkazka{display:none}.dzvinok #start{transition:none}

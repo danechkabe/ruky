@@ -1,6 +1,6 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=1';
-import { Ruky } from './ruky.js?v=1';
-import * as Z from './zvuk.js?v=1';
+import { Kartynka, SHARIV } from './kartynka.js?v=3';
+import { Ruky } from './ruky.js?v=3';
+import * as Z from './zvuk.js?v=3';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
@@ -179,8 +179,8 @@ function kolo(t) {
   K.maliuy(EF[ef].kadr?.(t) || {}); x.drawImage(K.c, 0, 0); EF[ef].mal(t); malChast(); malKlats(t); malNazvu(t);
 }
 function rozmir() {
-  const w = innerWidth, h = innerHeight, a = vert ? 9 / 16 : w / h; let cw = Math.min(w, h * a), ch = cw / a; ekran.style.width = cw + 'px'; ekran.style.height = ch + 'px';
-  if (zap) return; const mob = matchMedia('(pointer:coarse)').matches, mx = vert ? 1920 : mob ? 1280 : 1600, k = Math.min(mx / Math.max(cw, ch), vert ? 9 : devicePixelRatio || 1);
+  const w = innerWidth, h = innerHeight, a = vert ? 9 / 16 : Q.has('dzvinok') ? 16 / 9 : w / h; let cw = Math.min(w, h * a), ch = cw / a; ekran.style.width = cw + 'px'; ekran.style.height = ch + 'px';
+  if (zap) return; const mob = matchMedia('(pointer:coarse)').matches, mx = vert ? 1920 : mob ? 1280 : 1600, k = Math.min(mx / Math.max(cw, ch), vert ? 9 : Q.has('dzvinok') ? 1 : devicePixelRatio || 1);
   const nw = Math.round(cw * k / 2) * 2, nh = Math.round(ch * k / 2) * 2; if (nw === W && nh === H && K?.h) return; W = ekran.width = nw; H = ekran.height = nh; U = Math.min(W, H); K.rozmir(W, H); if (K.vw) K.obriz(K.vw, K.vh); R = []; ruky = new Ruky(); struny = []; zhyva = null; if (ISKRY.p) { ISKRY.p = null; } EF[ef].skyn(); ISKRY.skyn();
 }
 addEventListener('resize', () => ide && rozmir());
@@ -208,7 +208,8 @@ async function vvimk() {
     ide = true; W = 0; rozmir(); nap.slovo = EF[ef].nazva; pidkazka(); $('start').classList.add('het');
     navigator.mediaDevices?.enumerateDevices?.().then(d => { $('kamera').hidden = d.filter(q => q.kind === 'videoinput').length < 2; }); navigator.wakeLock?.request('screen').catch(() => { });
   } catch (e) {
-    console.warn(e); vkl = false; b.disabled = false; b.textContent = 'Спробувати ще раз';
+    console.warn(e); vkl = false; if (Q.has('dzvinok')) setTimeout(vvimk, 4000); // у дзвінку пробуємо самі, доки дозволять камеру
+    b.disabled = false; b.textContent = 'Спробувати ще раз';
     stan(e.name === 'NotAllowedError' ? 'Камеру заборонено. Дозволь її для цього сайту в налаштуваннях браузера.' : e.name === 'nema' ? 'Цей браузер не дає камеру. Відкрий посилання в Safari або Chrome.' : e.name === 'NotFoundError' ? 'Камеру не знайдено.' : e.name === 'NotReadableError' ? 'Камеру зараз тримає інша програма. Закрий її і спробуй знову.' : e.message === 'webgl2' ? 'Цей браузер застарий для ефектів. Спробуй свіжий Chrome або Safari.' : 'Не вийшло завантажити. Перевір інтернет і спробуй ще раз.');
   }
 }
@@ -217,6 +218,8 @@ $('zvuk').onclick = e => { const b = e.currentTarget, v = b.getAttribute('aria-p
 $('kamera').onclick = async () => { bik = bik === 'user' ? 'environment' : 'user'; try { await kamera(); K.vw = 0; } catch { bik = bik === 'user' ? 'environment' : 'user'; kamera().catch(() => { }); } };
 $('format').onclick = e => { vert = !vert; e.currentTarget.setAttribute('aria-pressed', vert); rozmir(); };
 $('format').hidden = innerHeight > innerWidth;
+// ?dzvinok: чистий кадр для Zoom і Telegram, лише людина, ефект і назва; перемикає клацання або стрілки
+const DZV = Q.has('dzvinok'); if (DZV) { document.body.classList.add('dzvinok'); vvimk(); addEventListener('pointerdown', () => Z.start()); addEventListener('keydown', () => Z.start()); }
 addEventListener('keydown', e => { if (!ide || $('gotovo').open) return; if (e.key === 'ArrowRight') pereidy(ef + 1); if (e.key === 'ArrowLeft') pereidy(ef - 1); });
 
 // ───────── запис ─────────
