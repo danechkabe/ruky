@@ -29,7 +29,7 @@ function struna(m) { // Карплус-Стронг
   let lp = 0; for (let i = 0; i < r.length; i++) { lp += ((Math.random() * 2 - 1) - lp) * .55; r[i] = lp; }
   const g = Math.pow(.001, P / sr / (m > 70 ? 2.6 : 4)); let k = 0, z = 0; const M = L + 1;
   for (let i = 0; i < N; i++) { const a = r[k], c = r[(k + 1) % M], s = a * fr + c * (1 - fr); x[i] = s; r[k] = g * ((1 - S) * s + S * z); z = s; k = (k + 1) % M; }
-  let mx = 0; for (const s of x) mx = Math.max(mx, Math.abs(s)); for (let i = 0; i < N; i++) x[i] *= .8 / mx * Math.min(1, (N - i) / 3000);
+  let mx = 0; for (const s of x) mx = Math.max(mx, Math.abs(s)); for (let i = 0; i < N; i++) x[i] = Math.tanh(x[i] / mx * 4.5) * .75 * Math.min(1, (N - i) / 9000); // м'яке стиснення: атака не глушить довгий хвіст
   buf.set(m, b); return b;
 }
 export function shchyp(m, v = .6, pan = 0) {
