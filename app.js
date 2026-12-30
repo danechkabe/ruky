@@ -1,6 +1,7 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=7';
-import { Ruky } from './ruky.js?v=7';
-import * as Z from './zvuk.js?v=7';
+import { Kartynka, SHARIV } from './kartynka.js?v=8';
+import { Ruky } from './ruky.js?v=8';
+import * as Z from './zvuk.js?v=8';
+import { Oblychchia, VBUDOVANI, maskaZFoto, maliuvaty } from './masky.js?v=8';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
@@ -127,7 +128,36 @@ const TOCHKY = {
   nazva: 'ТОЧКИ', pid: 'Так тебе бачить компʼютер: 21 точка на кожній руці', skyn() { }, kadr: () => ({ dim: .55 }),
   mal() { tochky(1.6); x.font = `500 ${U * .026}px Teksty`; x.textBaseline = 'middle'; for (const r of R) { zrobleno(3500); for (const i of [4, 8]) { const p = r.p[i], z = p[0] < W * .85; x.fillStyle = '#fff'; x.textAlign = z ? 'left' : 'right'; x.fillText(`${Math.round(p[0] / W * 100)} : ${Math.round(p[1] / H * 100)}`, p[0] + (z ? 1 : -1) * U * .022, p[1]); } } if (R.length === 2) { const a = R[0].p[8], b = R[1].p[8]; x.strokeStyle = '#ffe24a'; x.lineWidth = U * .003; x.setLineDash([U * .012, U * .012]); liniia([a, b]); x.setLineDash([]); x.fillStyle = '#ffe24a'; x.textAlign = 'center'; x.fillText(`${(dist(a, b) / ((R[0].size + R[1].size) / 2)).toFixed(1)} долоні`, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - U * .03); } }
 };
-const EF = [STRUNA, VIKNO, CHAS, SVITLO, LINZA, LUNA, ISKRY, TOCHKY];
+// ───────── маски: обличчя рахуємо лише тоді, коли вибрано маску ─────────
+let lf = null; const obl = new Oblychchia();
+const maska = m => ({ nazva: m.nazva, maska: m, pid: 'Говори, моргай, піднімай брови. Клацни, і буде інша маска', skyn() { m.hotuy?.().catch(e => console.warn('голова', e)); obl.t = -1e9; obl.vid = 0; }, stii: () => false, kadr: () => ({}), mal(t) { if (maliuvaty(x, m, obl, t, dtS)) zrobleno(5000); } });
+const EF = [STRUNA, ...VBUDOVANI.map(maska), VIKNO, CHAS, SVITLO, LINZA, LUNA, ISKRY, TOCHKY];
+// папка «Маски» на Mac: її бачить лише локальна адреса, у відкритий сайт фото не йдуть
+const LOK = ['127.0.0.1', 'localhost'].includes(location.hostname), PAPKA = new Map();
+let lfF; async function tochkyFoto(k) { // обличчя на фото маски шукаємо окремо, щоб не збивати стеження за людиною
+  lfF ||= (async () => { const { FaceLandmarker } = await import('./mp/vision_bundle.mjs'); return FaceLandmarker.createFromOptions({ wasmLoaderPath: new URL('mp/vision_wasm_internal.js', location.href).href, wasmBinaryPath: new URL('mp/vision_wasm_internal.wasm', location.href).href }, { baseOptions: { modelAssetPath: 'mp/face_landmarker.task', delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 1, minFaceDetectionConfidence: .4, minFacePresenceConfidence: .4 }); })();
+  // дрібне обличчя на великому фото: дивимось і ближче, частинами
+  const D = await lfF, w = k.width, h = k.height, c = document.createElement('canvas'), y = c.getContext('2d'); c.width = c.height = 640; const Z = [];
+  for (const [m, xs, ys] of [[1.15, [.5], [.5]], [.8, [.5], [.35, .6]], [.6, [.5, .3, .7], [.3, .5, .7]], [.42, [.5, .3, .7], [.25, .45, .65]]]) for (const b of ys) for (const a of xs) {
+    const q = Math.max(w, h) * m, x0 = w * a - q / 2, y0 = h * b - q / 2; y.fillStyle = '#9aa0a6'; y.fillRect(0, 0, 640, 640); y.drawImage(k, -x0 * 640 / q, -y0 * 640 / q, w * 640 / q, h * 640 / q);
+    const p = D.detect(c).faceLandmarks?.[0]; if (!p) continue;
+    const o = p.map(e => ({ x: (x0 + e.x * q) / w, y: (y0 + e.y * q) / h, z: e.z })), X = i => o[i].x * w, Y = i => o[i].y * h, s = Math.hypot(X(234) - X(454), Y(234) - Y(454)), v = Math.hypot(X(10) - X(152), Y(10) - Y(152)), nah = Math.abs(Math.atan2(Y(263) - Y(33), X(263) - X(33)));
+    if (nah < .7 && v > s * .75) Z.push({ o, s, x: X(1), y: Y(1), rivno: 1 - Math.min(.9, nah) - Math.min(.5, Math.abs((X(1) - (X(234) + X(454)) / 2) / s)) });
+  }
+  // справжнє обличчя знаходиться в більшості спроб в одному місці; випадкові збіги (змія на короні) ні
+  let naik = null, bal = 0; for (const a of Z) { const g = Z.filter(b => Math.hypot(a.x - b.x, a.y - b.y) < a.s * .25 && Math.abs(a.s - b.s) < a.s * .3).length, z = (g + a.rivno) * Math.sqrt(a.s); if (z > bal) { bal = z; naik = a; } }
+  if (window.T) (T.poshuk ||= []).push(Z.map(a => [a.x / w, a.y / h, a.s / w, a.rivno].map(e => +e.toFixed(2)).join(' ')));
+  return naik?.o || null;
+}
+async function papka() {
+  try {
+    const L = await (await fetch('/masky.json', { cache: 'no-store' })).json(), ie = new Set(L.map(o => o.id)); let zmina = false;
+    for (const [id] of PAPKA) if (!ie.has(id)) { PAPKA.delete(id); zmina = true; }
+    for (const o of L) if (!PAPKA.has(o.id)) { let m = null; try { m = maska(await maskaZFoto(o, tochkyFoto)); } catch (e) { console.warn('маска', o.nazva, e); } PAPKA.set(o.id, m); zmina = true; }
+    if (zmina) { const teper = EF[ef], bez = EF.filter(e => !e.zPapky), n = L.map(o => PAPKA.get(o.id)).filter(Boolean); n.forEach(e => { e.zPapky = true; }); bez.splice(1 + VBUDOVANI.length, 0, ...n); EF.splice(0, EF.length, ...bez); const i = EF.indexOf(teper); if (i >= 0) ef = i; else pereidy(0); }
+  } catch { } setTimeout(papka, 4000);
+}
+
 
 function tochky(s) {
   x.save(); x.lineCap = 'round';
@@ -159,13 +189,15 @@ function malKlats(t) {
 
 // ───────── перемикання ─────────
 let zrT = 0, bachyv = {}; try { bachyv = JSON.parse(localStorage.ruky || '{}'); } catch { }
-function pidkazka() { const p = $('pidkazka'); p.textContent = EF[ef].pid; p.classList.toggle('nema', (bachyv[ef] || 0) > 2); zrT = 0; }
-function zrobleno(zatr = 900) { if (zrT) return; zrT = 1; const e = ef; setTimeout(() => { if (e !== ef) return; $('pidkazka').classList.add('nema'); bachyv[e] = (bachyv[e] || 0) + 1; try { localStorage.ruky = JSON.stringify(bachyv); } catch { } }, zatr); }
+const kliuch = () => EF[ef].maska ? 'maska' : EF[ef].nazva;
+function pidkazka() { const p = $('pidkazka'); p.textContent = EF[ef].pid; p.classList.toggle('nema', (bachyv[kliuch()] || 0) > 2); zrT = 0; }
+function zrobleno(zatr = 900) { if (zrT) return; zrT = 1; const e = EF[ef], q = kliuch(); setTimeout(() => { if (e !== EF[ef]) return; $('pidkazka').classList.add('nema'); bachyv[q] = (bachyv[q] || 0) + 1; try { localStorage.ruky = JSON.stringify(bachyv); } catch { } }, zatr); }
 function pereidy(n, p) {
   Z.natyah(null); for (const r of R) r.pull = r.per = null; ef = (n + EF.length) % EF.length; EF[ef].skyn(); chast = []; nap.het = 1; pidkazka(); Z.klats(); if (p) spal.push({ p: [...p], t: zaraz });
 }
 
 // ───────── кадр ─────────
+let kadrN = 0;
 let svizhyi = false;
 if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) { const f = () => { svizhyi = true; video.requestVideoFrameCallback(f); }; video.requestVideoFrameCallback(f); }
 function kolo(t) {
@@ -173,10 +205,13 @@ function kolo(t) {
   if (svizhyi || (!('requestVideoFrameCallback' in video) && video.currentTime !== kadrT)) {
     if (window.T) T.k = (T.k || 0) + 1; svizhyi = false; kadrT = video.currentTime; if (K.vw !== video.videoWidth || K.vh !== video.videoHeight) { K.vw = video.videoWidth; K.vh = video.videoHeight; K.obriz(K.vw, K.vh); }
     K.kadr(video, t, !EF[ef].stii?.());
-    let r; try { r = lm.detectForVideo(video, t); } catch (e) { console.warn(e); }
+    // у масці ділимо кадри: пальці торкаються (зараз клацне) → руки щокадру; рук нема → глянути раз на три; решта часу обличчя щокадру
+    const mk = EF[ef].maska && lf, tsia = !mk || R.some(r => r.m.mid < .85), nk = kadrN++, ruk = tsia || nk % (R.length ? 2 : 3) === 0, ob = mk && (!tsia || nk % 2 === 0 || t - obl.t > 90);
+    let r; const z0 = performance.now(); if (ruk) try { r = lm.detectForVideo(video, t); } catch (e) { console.warn(e); }
     if (r) { R = ruky.onovyty(t, r.landmarks.map((p, i) => ({ pts: p.map(q => K.naEkran(q.x, q.y)), w: r.worldLandmarks[i] })), U); const s = R.find(q => q.klats); if (s) pereidy(ef + 1, s.p[12]); EF[ef].novyi?.(t); }
+    if (ob && EF[ef].maska) { obl.syr = EF[ef].maska.foto; const z1 = performance.now(); try { obl.onovyty(t, lf.detectForVideo(video, t), (a, b) => K.naEkran(a, b), K.mir); } catch (e) { console.warn(e); } if (window.T) (T.chasy ||= []).push([z1 - z0, performance.now() - z1]); }
   }
-  K.maliuy(EF[ef].kadr?.(t) || {}); x.drawImage(K.c, 0, 0); EF[ef].mal(t); malChast(); malKlats(t); malNazvu(t);
+  K.maliuy(EF[ef].kadr?.(t) || {}); x.drawImage(K.c, 0, 0); if (EF[ef].maska) malNazvu(t); EF[ef].mal(t); malChast(); malKlats(t); if (!EF[ef].maska) malNazvu(t); // голова в масці затуляє назву, а не навпаки
 }
 function rozmir() {
   const w = innerWidth, h = innerHeight, a = vert ? 9 / 16 : Q.has('dzvinok') ? 16 / 9 : w / h; let cw = Math.min(w, h * a), ch = cw / a; ekran.style.width = cw + 'px'; ekran.style.height = ch + 'px';
@@ -190,6 +225,11 @@ async function modul() {
   const { HandLandmarker } = await import('./mp/vision_bundle.mjs'); const o = d => ({ baseOptions: { modelAssetPath: 'mp/hand_landmarker.task', delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .35, minHandPresenceConfidence: .35, minTrackingConfidence: .35 });
   const f = { wasmLoaderPath: new URL('mp/vision_wasm_internal.js', location.href).href, wasmBinaryPath: new URL('mp/vision_wasm_internal.wasm', location.href).href };
   try { lm = await HandLandmarker.createFromOptions(f, o(Q.get('cpu') ? 'CPU' : 'GPU')); } catch (e) { console.warn('GPU', e); lm = await HandLandmarker.createFromOptions(f, o('CPU')); }
+}
+async function modulOb() {
+  const { FaceLandmarker } = await import('./mp/vision_bundle.mjs'), o = d => ({ baseOptions: { modelAssetPath: 'mp/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: .4, minFacePresenceConfidence: .4, minTrackingConfidence: .4 });
+  const f = { wasmLoaderPath: new URL('mp/vision_wasm_internal.js', location.href).href, wasmBinaryPath: new URL('mp/vision_wasm_internal.wasm', location.href).href };
+  try { lf = await FaceLandmarker.createFromOptions(f, o(Q.get('cpu') ? 'CPU' : 'GPU')); } catch (e) { console.warn('GPU', e); lf = await FaceLandmarker.createFromOptions(f, o('CPU')); }
 }
 let gotuie; const pidhotuy = () => gotuie ||= modul().catch(e => { gotuie = null; throw e; }); setTimeout(() => pidhotuy().catch(() => { }), 700);
 // лише справжня камера: віртуальна (OBS тощо) у дзвінку показала б сама себе по колу
@@ -214,7 +254,7 @@ async function vvimk() {
   try {
     if (!navigator.mediaDevices?.getUserMedia && !Q.get('video')) throw { name: 'nema' };
     K ||= new Kartynka(); await kamera(); b.textContent = 'Вчуся бачити руки…'; stan('Перший раз це близько 20 МБ, далі відкриється одразу.'); await Promise.all([pidhotuy(), document.fonts.load('900 40px Tiah', 'СТРУНА')]);
-    ide = true; W = 0; rozmir(); nap.slovo = EF[ef].nazva; pidkazka(); $('start').classList.add('het');
+    ide = true; W = 0; rozmir(); nap.slovo = EF[ef].nazva; pidkazka(); $('start').classList.add('het'); modulOb().catch(e => console.warn(e)); if (LOK && !papka.ide) { papka.ide = 1; papka(); }
     navigator.mediaDevices?.enumerateDevices?.().then(d => { $('kamera').hidden = d.filter(q => q.kind === 'videoinput').length < 2; }); navigator.wakeLock?.request('screen').catch(() => { });
   } catch (e) {
     console.warn(e); vkl = false; if (Q.has('dzvinok')) setTimeout(vvimk, 4000); // у дзвінку пробуємо самі, доки дозволять камеру
@@ -264,4 +304,4 @@ $('shche').onclick = () => $('gotovo').close(); $('gotovo').addEventListener('cl
   c.onpointerup = c.onpointercancel = e => { if (!hold) return; const d = Math.abs(y); hold = null; v = 0; if (e.type === 'pointerup' && d > 40) { Z.start().then(() => Z.shchyp(57, .8)); vvimk(); } };
 }
 requestAnimationFrame(kolo);
-if (Q.get('test')) window.T = { pereidy, set lm(v) { lm = v; }, get lm() { return lm; }, get kadriv() { return T.k || 0; }, get s() { return { ef: EF[ef].nazva, struny: struny.length, ruk: R.length, W, H, cnt: K?.cnt, pinch: R.map(r => r.pinch), zhyva: !!zhyva }; } };
+if (Q.get('test')) window.T = { pereidy, obl, EF, get lf() { return lf; }, set lm(v) { lm = v; }, get lm() { return lm; }, get kadriv() { return T.k || 0; }, get s() { return { ef: EF[ef].nazva, struny: struny.length, ruk: R.length, W, H, cnt: K?.cnt, pinch: R.map(r => r.pinch), zhyva: !!zhyva }; } };

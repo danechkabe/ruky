@@ -1,7 +1,7 @@
 """Сцена OBS «Ruky» для дзвінків: python3 nalashtuvaty.py [адреса сторінки] [порт і пароль websocket лише для перевірки]
 Чужі налаштування OBS не чіпає: пише лише профіль і набір сцен Ruky, а спільні файли створює, тільки якщо їх нема."""
 import json,os,sys,uuid
-D=os.path.expanduser('~/Library/Application Support/obs-studio'); URL=sys.argv[1] if len(sys.argv)>1 else 'https://danechkabe.github.io/ruky/?dzvinok'
+D=os.path.expanduser('~/Library/Application Support/obs-studio'); URL=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8127/?dzvinok'
 def w(p,s,zavzhdy=True):
     p=os.path.join(D,p); os.makedirs(os.path.dirname(p),exist_ok=True)
     if zavzhdy or not os.path.exists(p): open(p,'w').write(s)
