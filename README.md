@@ -17,5 +17,5 @@
 `?dzvinok` показує чистий кадр 16:9 без кнопок. OBS відкриває цю сторінку в собі й віддає як «OBS Virtual Camera».
 
 1. `python3 dzvinok/nalashtuvaty.py` один раз: сцена й профіль «Ruky» в OBS.
-2. `open -g -j -a OBS --args --enable-media-stream --startvirtualcam --minimize-to-tray --collection Ruky --profile Ruky`
+2. `open -g -j -a OBS --args --enable-media-stream --minimize-to-tray --collection Ruky --profile Ruky` (`dzvinok/zapusk.applescript` робить це сам). Віртуальну камеру вмикає `dzvinok/kamera.lua`: прапорець `--startvirtualcam` спрацьовує, коли macOS ще не готова. Сторінка бере лише справжню камеру, інакше OBS знімав би сам себе.
 3. У дзвінку вибрати камеру «OBS Virtual Camera».

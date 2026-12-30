@@ -1,6 +1,6 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=6';
-import { Ruky } from './ruky.js?v=6';
-import * as Z from './zvuk.js?v=6';
+import { Kartynka, SHARIV } from './kartynka.js?v=7';
+import { Ruky } from './ruky.js?v=7';
+import * as Z from './zvuk.js?v=7';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
@@ -192,10 +192,19 @@ async function modul() {
   try { lm = await HandLandmarker.createFromOptions(f, o(Q.get('cpu') ? 'CPU' : 'GPU')); } catch (e) { console.warn('GPU', e); lm = await HandLandmarker.createFromOptions(f, o('CPU')); }
 }
 let gotuie; const pidhotuy = () => gotuie ||= modul().catch(e => { gotuie = null; throw e; }); setTimeout(() => pidhotuy().catch(() => { }), 700);
+// лише справжня камера: віртуальна (OBS тощо) у дзвінку показала б сама себе по колу
+async function spravzhnia(v) {
+  const md = navigator.mediaDevices, virt = n => /virtual|OBS|віртуальн/i.test(n), st = await md.getUserMedia({ audio: false, video: v });
+  if (!virt(st.getVideoTracks()[0].label)) return st;
+  st.getTracks().forEach(t => t.stop());
+  const d = (await md.enumerateDevices()).filter(q => q.kind === 'videoinput' && !virt(q.label)), moia = d.find(q => /facetime|built-in|вбудован/i.test(q.label)) || d[0];
+  if (!moia) throw { name: 'nema' };
+  const { facingMode, ...r } = v; return md.getUserMedia({ audio: false, video: { ...r, deviceId: { exact: moia.deviceId } } });
+}
 async function kamera() {
   video.srcObject?.getTracks().forEach(t => t.stop());
   if (Q.get('video')) { video.src = Q.get('video'); video.loop = true; K.mir = 0; }
-  else { video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: bik, width: { ideal: Q.has('dzvinok') ? 1280 : 1920 }, height: { ideal: Q.has('dzvinok') ? 720 : 1080 }, frameRate: { ideal: 30 } } }); K.mir = bik === 'user' ? 1 : 0; }
+  else { video.srcObject = await spravzhnia({ facingMode: bik, width: { ideal: Q.has('dzvinok') ? 1280 : 1920 }, height: { ideal: Q.has('dzvinok') ? 720 : 1080 }, frameRate: { ideal: 30 } }); K.mir = bik === 'user' ? 1 : 0; }
   await video.play();
 }
 const stan = s => $('stan').textContent = s;
