@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Руки: ефекти, якими керуєш у повітрі</title>
+<meta name="description" content="Увімкни камеру, натягни струну між пальцями, клацни, і ефект зміниться.">
+<meta name="theme-color" content="#1c2bd9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231c2bd9'/><path d='M3 11Q16 30 29 11' fill='none' stroke='%23ffe24a' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="preload" href="fonts/extra-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="stsena">
+  <canvas id="ekran" aria-label="Камера з ефектами"></canvas>
+  <p id="pidkazka" aria-live="polite"></p>
+  <p id="vidlik" aria-hidden="true"></p>
+  <nav id="pult" aria-label="Керування">
+    <button id="nazad" aria-label="Попередній ефект"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button id="zapys" aria-label="Записати відео"><i></i></button>
+    <button id="dali" aria-label="Наступний ефект"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  </nav>
+  <div id="kut">
+    <button id="format" aria-pressed="false">9:16</button>
+    <button id="kamera" aria-label="Інша камера"><svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 0 1 15-1M20 15a8.5 8.5 0 0 1-15 1M19 3v5h-5M5 21v-5h5"/></svg></button>
+    <button id="zvuk" aria-label="Звук" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 0 1 0 6"/><path class="off" d="M3 3l18 18"/></svg></button>
+  </div>
+</main>
+<section id="start">
+  <canvas id="struna0" aria-hidden="true"></canvas>
+  <div class="niz">
+    <p>Камера бачить твої руки. Натягуй струни між пальцями, клацай, і ефект міняється.</p>
+    <button id="go">Увімкнути камеру</button>
+    <small id="stan" role="status">Відео нікуди не надсилається, усе рахує твій пристрій.</small>
+  </div>
+</section>
+<dialog id="gotovo">
+  <video id="pereg" playsinline controls loop></video>
+  <div><button id="zber">Зберегти</button><button id="shche">Зняти ще</button></div>
+</dialog>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
