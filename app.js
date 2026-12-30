@@ -1,6 +1,6 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=4';
-import { Ruky } from './ruky.js?v=4';
-import * as Z from './zvuk.js?v=4';
+import { Kartynka, SHARIV } from './kartynka.js?v=5';
+import { Ruky } from './ruky.js?v=5';
+import * as Z from './zvuk.js?v=5';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
