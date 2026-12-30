@@ -1,6 +1,6 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=3';
-import { Ruky } from './ruky.js?v=3';
-import * as Z from './zvuk.js?v=3';
+import { Kartynka, SHARIV } from './kartynka.js?v=4';
+import { Ruky } from './ruky.js?v=4';
+import * as Z from './zvuk.js?v=4';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
@@ -195,7 +195,7 @@ let gotuie; const pidhotuy = () => gotuie ||= modul().catch(e => { gotuie = null
 async function kamera() {
   video.srcObject?.getTracks().forEach(t => t.stop());
   if (Q.get('video')) { video.src = Q.get('video'); video.loop = true; K.mir = 0; }
-  else { video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: bik, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } }); K.mir = bik === 'user' ? 1 : 0; }
+  else { video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: bik, width: { ideal: Q.has('dzvinok') ? 1280 : 1920 }, height: { ideal: Q.has('dzvinok') ? 720 : 1080 }, frameRate: { ideal: 30 } } }); K.mir = bik === 'user' ? 1 : 0; }
   await video.play();
 }
 const stan = s => $('stan').textContent = s;
