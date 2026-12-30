@@ -1,7 +1,7 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=8';
-import { Ruky } from './ruky.js?v=8';
-import * as Z from './zvuk.js?v=8';
-import { Oblychchia, VBUDOVANI, maskaZFoto, maliuvaty } from './masky.js?v=8';
+import { Kartynka, SHARIV } from './kartynka.js?v=9';
+import { Ruky } from './ruky.js?v=9';
+import * as Z from './zvuk.js?v=9';
+import { Oblychchia, VBUDOVANI, maskaZFoto, maliuvaty } from './masky.js?v=9';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
@@ -227,7 +227,7 @@ async function modul() {
   try { lm = await HandLandmarker.createFromOptions(f, o(Q.get('cpu') ? 'CPU' : 'GPU')); } catch (e) { console.warn('GPU', e); lm = await HandLandmarker.createFromOptions(f, o('CPU')); }
 }
 async function modulOb() {
-  const { FaceLandmarker } = await import('./mp/vision_bundle.mjs'), o = d => ({ baseOptions: { modelAssetPath: 'mp/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: .4, minFacePresenceConfidence: .4, minTrackingConfidence: .4 });
+  const { FaceLandmarker } = await import('./mp/vision_bundle.mjs'), o = d => ({ baseOptions: { modelAssetPath: 'mp/face_landmarker.task', delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: .25, minFacePresenceConfidence: .25, minTrackingConfidence: .25 });
   const f = { wasmLoaderPath: new URL('mp/vision_wasm_internal.js', location.href).href, wasmBinaryPath: new URL('mp/vision_wasm_internal.wasm', location.href).href };
   try { lf = await FaceLandmarker.createFromOptions(f, o(Q.get('cpu') ? 'CPU' : 'GPU')); } catch (e) { console.warn('GPU', e); lf = await FaceLandmarker.createFromOptions(f, o('CPU')); }
 }

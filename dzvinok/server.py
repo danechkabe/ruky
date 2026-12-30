@@ -3,7 +3,7 @@ python3 server.py [порт] [--zavzhdy]"""
 import hashlib,http.server,json,os,re,subprocess,sys,threading,time,unicodedata,urllib.parse
 KOR=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PAPKA=os.path.join(KOR,'Маски'); KESH=os.path.expanduser('~/Library/Caches/ruky-masky')
 PORT=int(next((a for a in sys.argv[1:] if a.isdigit()),8127)); VYDY=('.png','.jpg','.jpeg','.webp','.heic','.heif','.tif','.tiff'); DOZV={f'127.0.0.1:{PORT}',f'localhost:{PORT}'}
-VIDDAVATY=re.compile(r'^(index\.html|[a-z]+\.(js|css)|mp/[\w.]+|fonts/[\w.-]+|holova/holova\.bin)$'); hotovi={}; zamok=threading.Lock()
+VIDDAVATY=re.compile(r'^(index\.html|[a-z0-9]+\.(js|css)|mp/[\w.]+|fonts/[\w.-]+|holova/holova\.bin)$'); hotovi={}; zamok=threading.Lock()
 def ryadky():
     G={}
     for n in sorted(os.listdir(PAPKA)):

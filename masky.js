@@ -1,6 +1,6 @@
 // Маски й намальований герой. Усе малюється в системі обличчя: 0,0 = середина обличчя, 1 = його ширина, вісь y униз. Поворот голови вдаємо зсувом шарів за глибиною.
-import { zavantazhyty, maliuvatyHolovu } from './holova.js?v=8';
-import { naSitku, maliuvaty3d } from './foto3d.js?v=8';
+import { zavantazhyty, maliuvatyHolovu } from './holova.js?v=9';
+import { naSitku, maliuvaty3d } from './foto3d.js?v=9';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k;
 
 // ───────── обличчя з 478 точок ─────────
@@ -26,8 +26,8 @@ export class Oblychchia {
     const sh = Math.hypot(n0.x - o.x, n0.y - o.y) / s, k = Math.min(1, .35 + sh * 16), kr = Math.min(1, .3 + Math.abs(n0.rol - o.rol) * 7);
     for (const i in n0) o[i] += (n0[i] - o[i]) * (i === 'x' || i === 'y' ? k : i === 's' ? .3 : i === 'rol' ? kr : i === 'yaw' || i === 'pit' ? .45 : i[0] === 'k' || i === 'rot' ? .72 : .4);
   }
-  // чи показувати маску: тримаємо останнє місце 0,45 с, поки обличчя закрила рука, потім маска стискається й зникає
-  stan(t, dt) { const ie = this.v && t - this.t < 450; this.vid += ((ie ? 1 : 0) - this.vid) * Math.min(1, dt * 14); return this.vid > .03 && this.v; }
+  // чи показувати маску: тримаємо останнє місце секунду, поки обличчя закрила рука, потім маска стискається й зникає
+  stan(t, dt) { const ie = this.v && t - this.t < 1000; this.vid += ((ie ? 1 : 0) - this.vid) * Math.min(1, dt * 14); return this.vid > .03 && this.v; }
 }
 
 // ───────── спільне ─────────
