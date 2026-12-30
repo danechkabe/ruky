@@ -1,7 +1,7 @@
-import { Kartynka, SHARIV } from './kartynka.js?v=9';
-import { Ruky } from './ruky.js?v=9';
-import * as Z from './zvuk.js?v=9';
-import { Oblychchia, VBUDOVANI, maskaZFoto, maliuvaty } from './masky.js?v=9';
+import { Kartynka, SHARIV } from './kartynka.js?v=10';
+import { Ruky } from './ruky.js?v=10';
+import * as Z from './zvuk.js?v=10';
+import { Oblychchia, VBUDOVANI, maskaZFoto, maliuvaty } from './masky.js?v=10';
 
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search);
 const FARBY = ['#ffd678', '#96ebff', '#ffbeaa', '#beffbe', '#ffaae6', '#c4b5ff'];
@@ -149,11 +149,15 @@ let lfF; async function tochkyFoto(k) { // обличчя на фото маск
   if (window.T) (T.poshuk ||= []).push(Z.map(a => [a.x / w, a.y / h, a.s / w, a.rivno].map(e => +e.toFixed(2)).join(' ')));
   return naik?.o || null;
 }
+// пульт (pult.html): раз на 0,3 с кажемо, що ввімкнено, і забираємо вибір
+let cmdN = null; async function pult() {
+  try { const o = await (await fetch('/zvit', { method: 'POST', headers: { 'X-Ruky': '1' }, body: JSON.stringify({ i: ef, zaraz: EF[ef].nazva, spysok: EF.map(e => ({ nazva: e.nazva, vyd: e.zPapky ? 'papka' : e.maska ? 'maska' : 'ruky', foto: e.url })) }) })).json(); if (cmdN !== null && o.n !== cmdN && EF[o.i] && o.i !== ef) pereidy(o.i); cmdN = o.n; } catch { } setTimeout(pult, 300);
+}
 async function papka() {
   try {
     const L = await (await fetch('/masky.json', { cache: 'no-store' })).json(), ie = new Set(L.map(o => o.id)); let zmina = false;
     for (const [id] of PAPKA) if (!ie.has(id)) { PAPKA.delete(id); zmina = true; }
-    for (const o of L) if (!PAPKA.has(o.id)) { let m = null; try { m = maska(await maskaZFoto(o, tochkyFoto)); } catch (e) { console.warn('маска', o.nazva, e); } PAPKA.set(o.id, m); zmina = true; }
+    for (const o of L) if (!PAPKA.has(o.id)) { let m = null; try { m = maska(await maskaZFoto(o, tochkyFoto)); m.url = o.url; } catch (e) { console.warn('маска', o.nazva, e); } PAPKA.set(o.id, m); zmina = true; }
     if (zmina) { const teper = EF[ef], bez = EF.filter(e => !e.zPapky), n = L.map(o => PAPKA.get(o.id)).filter(Boolean); n.forEach(e => { e.zPapky = true; }); bez.splice(1 + VBUDOVANI.length, 0, ...n); EF.splice(0, EF.length, ...bez); const i = EF.indexOf(teper); if (i >= 0) ef = i; else pereidy(0); }
   } catch { } setTimeout(papka, 4000);
 }
@@ -254,7 +258,7 @@ async function vvimk() {
   try {
     if (!navigator.mediaDevices?.getUserMedia && !Q.get('video')) throw { name: 'nema' };
     K ||= new Kartynka(); await kamera(); b.textContent = 'Вчуся бачити руки…'; stan('Перший раз це близько 20 МБ, далі відкриється одразу.'); await Promise.all([pidhotuy(), document.fonts.load('900 40px Tiah', 'СТРУНА')]);
-    ide = true; W = 0; rozmir(); nap.slovo = EF[ef].nazva; pidkazka(); $('start').classList.add('het'); modulOb().catch(e => console.warn(e)); if (LOK && !papka.ide) { papka.ide = 1; papka(); }
+    ide = true; W = 0; rozmir(); nap.slovo = EF[ef].nazva; pidkazka(); $('start').classList.add('het'); modulOb().catch(e => console.warn(e)); if (LOK && !papka.ide) { papka.ide = 1; papka(); pult(); }
     navigator.mediaDevices?.enumerateDevices?.().then(d => { $('kamera').hidden = d.filter(q => q.kind === 'videoinput').length < 2; }); navigator.wakeLock?.request('screen').catch(() => { });
   } catch (e) {
     console.warn(e); vkl = false; if (Q.has('dzvinok')) setTimeout(vvimk, 4000); // у дзвінку пробуємо самі, доки дозволять камеру

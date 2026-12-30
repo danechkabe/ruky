@@ -3,15 +3,16 @@ python3 server.py [порт] [--zavzhdy]"""
 import hashlib,http.server,json,os,re,subprocess,sys,threading,time,unicodedata,urllib.parse
 KOR=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PAPKA=os.path.join(KOR,'Маски'); KESH=os.path.expanduser('~/Library/Caches/ruky-masky')
 PORT=int(next((a for a in sys.argv[1:] if a.isdigit()),8127)); VYDY=('.png','.jpg','.jpeg','.webp','.heic','.heif','.tif','.tiff'); DOZV={f'127.0.0.1:{PORT}',f'localhost:{PORT}'}
-VIDDAVATY=re.compile(r'^(index\.html|[a-z0-9]+\.(js|css)|mp/[\w.]+|fonts/[\w.-]+|holova/holova\.bin)$'); hotovi={}; zamok=threading.Lock()
+VIDDAVATY=re.compile(r'^(index\.html|pult\.html|[a-z0-9]+\.(js|css)|mp/[\w.]+|fonts/[\w.-]+|holova/holova\.bin)$'); hotovi={}; zamok=threading.Lock()
 def ryadky():
-    G={}
+    G={}; ne=set(open(NE_MASKY).read().split()) if os.path.exists(NE_MASKY) else set()
     for n in sorted(os.listdir(PAPKA)):
         p=os.path.join(PAPKA,n); b,e=os.path.splitext(unicodedata.normalize('NFC',n))
         if n.startswith('.') or e.lower() not in VYDY: continue
         s=os.stat(p)
         if time.time()-s.st_mtime<1.5 or not s.st_size: continue          # ще копіюється
         h=hashlib.sha1(f'{n}|{s.st_mtime_ns}|{s.st_size}'.encode()).hexdigest()[:16]; c=os.path.join(KESH,h+'.png')
+        if ne and hashlib.sha1(open(p,'rb').read()).hexdigest() in ne: continue
         with zamok:
             if h not in hotovi:
                 if not os.path.exists(c):
@@ -32,6 +33,9 @@ def ryadky():
         if 'url' not in g: g['url']=g.pop('rot')
         g['id']=g['url']+g.get('rot','')+str(g['rozmir']); o.append(g)
     return o
+# фото справжніх людей масками не робимо (підміна обличчя): sha1 вмісту таких файлів, по одному в рядку
+NE_MASKY=os.path.join(KOR,'dzvinok','ne_masky.txt')
+STAN=dict(t=0,d={}); CMD=dict(n=0,i=0)
 class V(http.server.SimpleHTTPRequestHandler):
     extensions_map={**http.server.SimpleHTTPRequestHandler.extensions_map,'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.woff2':'font/woff2'}
     def log_message(s,*a): pass
@@ -42,10 +46,20 @@ class V(http.server.SimpleHTTPRequestHandler):
         return os.path.join(KESH,m[1]) if m else os.path.join(KOR,u) if VIDDAVATY.match(u) else os.path.join(KOR,'nema')
     def do_GET(s):
         if s.headers.get('Host') not in DOZV: return s.send_error(403)
+        if s.path=='/stan': return s.json(dict(STAN['d'],zhyvyi=time.time()-STAN['t']<3))
         if s.path.split('?')[0]!='/masky.json': return super().do_GET()
-        try: d=json.dumps(ryadky(),ensure_ascii=False).encode()
-        except OSError: d=b'[]'
-        s.send_response(200); s.send_header('Content-Type','application/json; charset=utf-8'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d)
+        try: s.json(ryadky())
+        except OSError: s.json([])
+    def json(s,o):
+        d=json.dumps(o,ensure_ascii=False).encode(); s.send_response(200); s.send_header('Content-Type','application/json; charset=utf-8'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d)
+    def do_POST(s):   # пульт → /vybir {i}; сторінка з камерою → /zvit {i,zaraz,spysok}, у відповідь отримує вибір
+        n=int(s.headers.get('Content-Length') or 0)
+        if s.headers.get('Host') not in DOZV or s.headers.get('X-Ruky')!='1' or n>60000: return s.send_error(403)
+        try: o=json.loads(s.rfile.read(n))
+        except ValueError: return s.send_error(400)
+        if s.path=='/vybir' and isinstance(o.get('i'),int): CMD.update(n=CMD['n']+1,i=o['i']); return s.json({})
+        if s.path=='/zvit': STAN.update(t=time.time(),d=o); return s.json(CMD)
+        s.send_error(404)
 def storozh():
     nema=0
     while nema<4: time.sleep(15); nema=0 if subprocess.run(['/usr/bin/pgrep','-x','OBS'],capture_output=True).returncode==0 else nema+1

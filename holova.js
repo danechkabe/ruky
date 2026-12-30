@@ -12,7 +12,7 @@ vec3 h=normalize(vec3(-.6,.62,.72)+vec3(0,0,1));float b=pow(max(0.,dot(n,h)),Vy>
 vec3 c=a*C*k+r*vec3(.55,.62,.8)*(Vy>.5?.0:.5)+b;o=vec4(pow(c,vec3(1./2.2)),1.);}`;
 let g, c, U, D, B = {}, V, NR, PZ, ZR;
 export async function zavantazhyty() {
-  if (D) return; const b = await (await fetch('holova/holova.bin?v=9')).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, P = new Int16Array(b, o + h.p, h.v * 3);
+  if (D) return; const b = await (await fetch('holova/holova.bin?v=10')).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = 4 + n, P = new Int16Array(b, o + h.p, h.v * 3);
   PZ = Float32Array.from(P, a => a / 1000); const f = {}; for (const [k, m, s, i, d] of h.formy) f[k] = { i: new Uint16Array(b, o + i, m), d: new Int8Array(b, o + d, m * 3), s: s / 127 };
   c = document.createElement('canvas'); c.width = c.height = 900; g = c.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true }); const pr = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]]) { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(q)); g.attachShader(pr, q); }
   g.linkProgram(pr); g.useProgram(pr); U = { R: g.getUniformLocation(pr, 'R'), S: g.getUniformLocation(pr, 'S'), C: g.getUniformLocation(pr, 'C') };

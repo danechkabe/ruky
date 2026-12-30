@@ -7,6 +7,7 @@ set dozvil to do shell script "/usr/bin/systemextensionsctl list 2>/dev/null | /
 set spilne to "--enable-media-stream --collection Ruky --profile Ruky --disable-updater --disable-missing-files-check"
 if dozvil is "tak" then
 	do shell script "/usr/bin/open -g -j -a OBS --args --minimize-to-tray " & spilne
+	do shell script "/usr/bin/open http://127.0.0.1:8127/pult.html"
 else
 	do shell script "/usr/bin/open -a OBS --args " & spilne
 	do shell script "/usr/bin/open 'x-apple.systempreferences:com.apple.LoginItems-Settings.extension'"

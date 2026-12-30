@@ -1,6 +1,6 @@
 // Маски й намальований герой. Усе малюється в системі обличчя: 0,0 = середина обличчя, 1 = його ширина, вісь y униз. Поворот голови вдаємо зсувом шарів за глибиною.
-import { zavantazhyty, maliuvatyHolovu } from './holova.js?v=9';
-import { naSitku, maliuvaty3d } from './foto3d.js?v=9';
+import { zavantazhyty, maliuvatyHolovu } from './holova.js?v=10';
+import { naSitku, maliuvaty3d } from './foto3d.js?v=10';
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k;
 
 // ───────── обличчя з 478 точок ─────────
