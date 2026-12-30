@@ -6,8 +6,8 @@
 h1{font:900 clamp(40px,8vw,84px)/1 Tiah,"Arial Narrow",sans-serif;color:#ffe24a;margin:0 0 6px;text-transform:uppercase;overflow-wrap:anywhere}#s{margin:0 0 26px;max-width:60ch}
 h2{font-size:17px;margin:28px 0 10px}.r{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
 button{font:900 21px/1.1 Tiah,"Arial Narrow",sans-serif;color:#fff;background:#1521ad;border:0;border-radius:6px;padding:14px 12px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;overflow-wrap:anywhere}
-button:hover{background:#101a8c}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button[aria-pressed=true]{background:#ffe24a;color:#141a5e}img{width:100%;height:112px;object-fit:contain}
-</style><h1 id="t">Пульт</h1><p id="s" role="status">Шукаю камеру…</p><div id="d"></div>
+#dod{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#dod button{background:#fff;color:#141a5e;padding:14px 20px}#dod button:hover{background:#dfe3ff}body.tiahne{outline:6px dashed #ffe24a;outline-offset:-14px}button:hover{background:#101a8c}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button[aria-pressed=true]{background:#ffe24a;color:#141a5e}img{width:100%;height:112px;object-fit:contain}
+</style><h1 id="t">Пульт</h1><p id="s" role="status">Шукаю камеру…</p><div id="dod"><button id="plus">+ Додати маску</button><button id="pap">Відкрити папку</button><span id="m" role="status">або перетягни фото прямо в це вікно</span><input id="f" type="file" accept=".png,.jpg,.jpeg,.webp,.heic,.heif" multiple hidden></div><div id="d"></div>
 <script>
 let was='',c=0;const $=i=>document.getElementById(i);
 async function vyb(i){await fetch('/vybir',{method:'POST',headers:{'X-Ruky':'1'},body:JSON.stringify({i})});on()}
@@ -15,6 +15,9 @@ async function on(){let o;try{o=await(await fetch('/stan',{cache:'no-store'})).j
 if(!o||!o.zhyvyi){$('t').textContent='Пульт';$('s').textContent='Камера не запущена. Відкрий програму «Руки для дзвінка» і зачекай 10–15 секунд.';$('d').textContent='';was='';return}
 $('t').textContent=o.zaraz;$('s').textContent='Вибери мишкою або стрілками ← → на клавіатурі. Клацання пальцями теж працює.';c=o;const k=JSON.stringify(o.spysok);
 if(k!==was){was=k;$('d').textContent='';for(const[g,n]of[['papka','З твоєї папки'],['maska','Готові голови'],['ruky','Ефекти для рук']]){const L=o.spysok.map((e,i)=>({...e,i})).filter(e=>e.vyd===g);if(!L.length)continue;const h=document.createElement('h2'),r=document.createElement('div');h.textContent=n;r.className='r';for(const e of L){const b=document.createElement('button');b.dataset.i=e.i;if(e.foto){const m=new Image;m.src=e.foto;m.alt='';b.append(m)}b.append(e.nazva);b.onclick=()=>vyb(e.i);r.append(b)}$('d').append(h,r)}}
-document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===o.i))}
+document.querySelectorAll('#d button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===o.i))}
+const H={'X-Ruky':'1'};async function dodaty(F){for(const f of F){$('m').textContent='Додаю '+f.name+'…';let o;try{o=await(await fetch('/dodaty',{method:'POST',headers:{...H,'X-Nazva':encodeURIComponent(f.name)},body:f})).json()}catch{o={chomu:'Не вийшло додати. Перевір, чи запущено «Руки для дзвінка».'}}$('m').textContent=o.ok?'Готово. Маска з’явиться нижче за кілька секунд.':o.chomu}}
+$('plus').onclick=()=>$('f').click();$('f').onchange=e=>{dodaty([...e.target.files]);e.target.value=''};$('pap').onclick=()=>fetch('/papka',{method:'POST',headers:H});
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('tiahne')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('tiahne')});addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('tiahne');dodaty([...e.dataTransfer.files])});
 addEventListener('keydown',e=>{if(!c||!c.spysok)return;const n=c.spysok.length,d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();c.i=(c.i+d+n)%n;vyb(c.i)}});on();setInterval(on,700)
 </script></html>

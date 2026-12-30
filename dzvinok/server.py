@@ -54,7 +54,15 @@ class V(http.server.SimpleHTTPRequestHandler):
         d=json.dumps(o,ensure_ascii=False).encode(); s.send_response(200); s.send_header('Content-Type','application/json; charset=utf-8'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d)
     def do_POST(s):   # пульт → /vybir {i}; сторінка з камерою → /zvit {i,zaraz,spysok}, у відповідь отримує вибір
         n=int(s.headers.get('Content-Length') or 0)
-        if s.headers.get('Host') not in DOZV or s.headers.get('X-Ruky')!='1' or n>60000: return s.send_error(403)
+        if s.headers.get('Host') not in DOZV or s.headers.get('X-Ruky')!='1' or n>(40e6 if s.path=='/dodaty' else 60000): return s.send_error(403)
+        if s.path=='/papka': subprocess.run(['/usr/bin/open',PAPKA]); return s.json({})
+        if s.path=='/dodaty':   # фото з пульта → папка «Маски»; наявний файл не перезаписуємо
+            b,e=os.path.splitext(os.path.basename(urllib.parse.unquote(s.headers.get('X-Nazva','')).replace('\\','/'))); b=re.sub(r'[/:\x00-\x1f]','',b).strip(' .')[:60] or 'маска'; d=s.rfile.read(n)
+            if e.lower() not in VYDY or not d: return s.json(dict(ok=False,chomu='Такий файл не підходить. Потрібен PNG, JPG, HEIC або WEBP.'))
+            if os.path.exists(NE_MASKY) and hashlib.sha1(d).hexdigest() in open(NE_MASKY).read().split(): return s.json(dict(ok=False,chomu='Фото справжніх людей масками не робимо.'))
+            p=os.path.join(PAPKA,b+e.lower()); k=2
+            while os.path.exists(p): p=os.path.join(PAPKA,f'{b} ({k}){e.lower()}'); k+=1
+            open(p,'wb').write(d); return s.json(dict(ok=True))
         try: o=json.loads(s.rfile.read(n))
         except ValueError: return s.send_error(400)
         if s.path=='/vybir' and isinstance(o.get('i'),int): CMD.update(n=CMD['n']+1,i=o['i']); return s.json({})
